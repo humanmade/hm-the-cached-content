@@ -3,7 +3,7 @@
  * Plugin Name: The_Cached_Content()
  * Plugin Description: Provides a template function for fragment-caching the_content() without breaking styles.
  * Author: Human Made
- * Version: 0.3.0
+ * Version: 0.4.0
  * Author URI: https://humanmade.com/
  */
 
