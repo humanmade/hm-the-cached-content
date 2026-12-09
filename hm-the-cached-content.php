@@ -313,7 +313,7 @@ namespace {
 	 * @param int                $expiry         Optional. Expiry time (in seconds) before cache is invalidated. Default 5min.
 	 */
 	function the_cached_content( $more_link_text = null, $strip_teaser = false, $post = null, $expiry = MINUTE_IN_SECONDS * 5 ) {
-		// Previews show unsaved changes, so they never read or write the cache.
+		// Editors' previews show unsaved changes, so they never read or write the cache.
 		if ( The_Cached_Content\is_uncached_preview( $post ) ) {
 			the_content( $more_link_text, $strip_teaser );
 			return;
