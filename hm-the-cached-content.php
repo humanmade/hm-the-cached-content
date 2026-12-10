@@ -3,7 +3,7 @@
  * Plugin Name: The_Cached_Content()
  * Plugin Description: Provides a template function for fragment-caching the_content() without breaking styles.
  * Author: Human Made
- * Version: 0.4.0
+ * Version: 0.4.1
  * Author URI: https://humanmade.com/
  */
 
@@ -31,6 +31,31 @@ namespace The_Cached_Content {
 			: ( get_post( $post )->ID ?? null );
 
 		return apply_filters( 'cached_content_cache_key', 'the_cached_content_' . md5( $post_id ), $post_id );
+	}
+
+	/**
+	 * Whether this render is a preview that should bypass the cache.
+	 *
+	 * @param WP_Post|object|int $post Optional. WP_Post instance or Post ID/object. Default null.
+	 * @return bool
+	 */
+	function is_uncached_preview( $post = null ) : bool {
+		if ( ! is_preview() ) {
+			return false;
+		}
+
+		$post_id = get_post( $post )->ID ?? 0;
+
+		/**
+		 * Filters whether a preview renders without the cache.
+		 *
+		 * Defaults to users who can edit the post, so adding ?preview=true to a URL
+		 * does not bypass the cache for anyone else.
+		 *
+		 * @param bool $skip_cache Whether to render the preview without the cache.
+		 * @param int  $post_id    ID of the post being previewed.
+		 */
+		return (bool) apply_filters( 'cached_content_skip_cache_for_preview', current_user_can( 'edit_post', $post_id ), $post_id );
 	}
 
 	/**
@@ -288,8 +313,8 @@ namespace {
 	 * @param int                $expiry         Optional. Expiry time (in seconds) before cache is invalidated. Default 5min.
 	 */
 	function the_cached_content( $more_link_text = null, $strip_teaser = false, $post = null, $expiry = MINUTE_IN_SECONDS * 5 ) {
-		// Previews show unsaved changes, so they never read or write the cache.
-		if ( is_preview() ) {
+		// Editors' previews show unsaved changes, so they never read or write the cache.
+		if ( The_Cached_Content\is_uncached_preview( $post ) ) {
 			the_content( $more_link_text, $strip_teaser );
 			return;
 		}

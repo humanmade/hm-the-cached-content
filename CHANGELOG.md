@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.4.1
+
+- Only skip the cache on previews for users who can edit the post. `is_preview()` is true whenever `?preview=true` is in the URL, so any visitor could bypass the cache.
+- Adds a `cached_content_skip_cache_for_preview` filter for sites that show previews to people without edit rights.
+
 ## v0.4.0
 
 - Skip the cache on previews. A preview could serve content cached up to 5 minutes earlier, and a preview of a published post could write unsaved changes into the cache shared by everyone who views that post.
